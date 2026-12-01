@@ -6,7 +6,7 @@
  * `position` is the CSS object-position used for the crop.
  */
 const img = (file, alt, width, height, position = '50% 50%') => ({
-  src: `/images/${file}`,
+  src: `${import.meta.env.BASE_URL}images/${file}`, // BASE_URL keeps paths valid under /<repo>/ on GitHub Pages
   alt,
   width,
   height,

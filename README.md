@@ -15,6 +15,22 @@ npm run build && npm run preview  # production build at http://localhost:4173
 npm run lint
 ```
 
+## Deploy to GitHub Pages
+
+`.github/workflows/deploy.yml` builds and deploys on every push to `main` (or manually from the Actions tab).
+
+1. In the repo on GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions** (one-time).
+2. Push to `main`. The site goes live at `https://<owner>.github.io/<repo>/`, e.g. `https://scaffld.github.io/examples/?business=Aruna%20Estates&service=Villa%20Sales`.
+
+The workflow passes the repo path as `BASE_PATH`, and `vite.config.js` uses it as Vite's `base`, so assets and `public/images/` resolve under `/<repo>/`. To try that locally (in Git Bash, `MSYS_NO_PATHCONV=1` stops the path being rewritten):
+
+```bash
+MSYS_NO_PATHCONV=1 BASE_PATH=/examples/ npm run build
+MSYS_NO_PATHCONV=1 BASE_PATH=/examples/ npm run preview   # http://localhost:4173/examples/
+```
+
+On Pages, a same-origin `logo` path must include the repo prefix, e.g. `logo=/examples/logos/client.svg`.
+
 ## Example prospect URLs
 
 ```text
