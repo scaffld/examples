@@ -1,0 +1,139 @@
+/* Styles for the blocks in parts.jsx. Colours come from each template's tokens. */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.t-skip {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: #000;
+  color: #fff;
+  transform: translateY(-200%);
+}
+.t-skip:focus {
+  transform: none;
+}
+
+.t-ribbon {
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  background: #111;
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.t-ribbon a {
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.t-wordmark {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.t-logo {
+  display: block;
+  width: auto;
+  height: 2.25rem;
+  max-width: 11rem;
+  object-fit: contain;
+}
+
+.t-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  color: color-mix(in srgb, var(--accent) 45%, #000);
+}
+.t-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.t-photo figcaption {
+  padding-inline: 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.t-art {
+  width: min(38%, 9rem);
+  height: auto;
+}
+
+.t-map {
+  display: grid;
+  grid-template-rows: minmax(18rem, 1fr) auto;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #0002;
+}
+.t-map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.t-map a {
+  padding: 0.85rem 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+.t-map--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 18rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+.t-map--empty .t-art {
+  width: 4rem;
+}
+
+.t-float {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: #0b6e4f;
+  color: #fff;
+  box-shadow: 0 4px 14px #0004;
+}
+@media (min-width: 900px) {
+  .t-float {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

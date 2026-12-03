@@ -1,0 +1,844 @@
+/* Resets from the original app shell, plus the drawn artwork that replaces
+   every photograph and screenshot of the Vue original. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  background: #f4f6f5;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+ol,
+ul {
+  list-style: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- small adjustments for the React structure ---------- */
+.w-hero-section .meta-item {
+  display: inline-flex;
+  gap: 0.75rem;
+}
+.w-brand-logo {
+  display: block;
+  height: 2.4rem;
+  width: auto;
+  max-width: 11rem;
+  object-fit: contain;
+}
+.w-brand-mark .word {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.12em;
+  margin-right: 0;
+}
+.wd .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.w-contact-section .wa-missing {
+  font-style: italic;
+}
+.w-template-card .shot {
+  overflow: hidden;
+}
+
+/* Floating WhatsApp button (small screens) */
+.wd .float-wa {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--slate);
+  color: var(--mist);
+  box-shadow: 0 0 0 1px rgba(244, 246, 245, 0.35), 0 18px 40px -16px rgba(43, 48, 58, 0.7);
+  transition: transform 0.4s var(--ease), opacity 0.5s var(--ease), background-color 0.4s;
+}
+.wd .float-wa:hover {
+  transform: scale(1.06);
+  background: var(--dusk-deep);
+}
+.wd .float-wa[data-hidden='true'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(1rem) scale(0.9);
+}
+@media (min-width: 1024px) {
+  .wd .float-wa {
+    display: none;
+  }
+}
+
+/* "This is a sample" ribbon (DemoRibbon from templates/shared/parts.jsx) */
+.wd .t-ribbon {
+  padding: 0.6rem 1.25rem;
+  background: var(--slate);
+  color: var(--mist);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.wd .t-ribbon a {
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Art panels: soft gradients with an ornament, in place of photographs
+   ========================================================================== */
+.art-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.art-panel .art-orn {
+  width: 38%;
+  max-width: 9rem;
+  opacity: 0.6;
+}
+.art-dusk {
+  color: var(--mist);
+  background:
+    radial-gradient(90% 60% at 75% 18%, color-mix(in srgb, var(--blossom) 75%, white), transparent 62%),
+    radial-gradient(70% 50% at 10% 90%, color-mix(in srgb, var(--eucalyptus) 45%, transparent), transparent 70%),
+    linear-gradient(172deg, color-mix(in srgb, var(--periwinkle) 60%, var(--mist)), var(--dusk-deep));
+}
+.art-blush {
+  color: var(--slate);
+  background:
+    radial-gradient(80% 60% at 30% 25%, white, transparent 65%),
+    linear-gradient(160deg, color-mix(in srgb, var(--blossom) 80%, white), color-mix(in srgb, var(--periwinkle) 45%, var(--blossom)));
+}
+.art-sage {
+  color: var(--mist);
+  background:
+    radial-gradient(70% 50% at 70% 20%, color-mix(in srgb, white 60%, transparent), transparent 70%),
+    linear-gradient(165deg, color-mix(in srgb, var(--eucalyptus) 55%, var(--mist)), color-mix(in srgb, var(--eucalyptus) 80%, var(--slate)));
+}
+.art-hero .art-orn {
+  position: absolute;
+  left: 8%;
+  bottom: 6%;
+  width: 26%;
+  opacity: 0.55;
+}
+.art-monogram {
+  font-family: var(--serif);
+  font-size: clamp(4rem, 9vw, 8rem);
+  line-height: 1;
+  color: var(--mist);
+  text-shadow: 0 10px 40px rgba(43, 48, 58, 0.25);
+}
+.art-monogram i {
+  margin: 0 0.08em;
+  font-size: 0.6em;
+  font-style: italic;
+  color: var(--blush);
+}
+.w-brand-intro .inline-img .art-panel {
+  min-width: 1.15em;
+}
+
+/* ==========================================================================
+   MockInvite: an invitation screen drawn in one of seven designs.
+   Sizes are in container units, so it scales with whatever frame holds it.
+   ========================================================================== */
+.mock {
+  --m-bg: #f6f3ec;
+  --m-ink: #2b303a;
+  --m-accent: #8e9aaf;
+  --m-on-accent: #fff;
+  --m-photo: linear-gradient(150deg, #c9cfda, #8e9aaf);
+  --m-radius: 2cqw;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--m-bg);
+  color: var(--m-ink);
+  font-family: var(--serif);
+  line-height: 1.1;
+}
+.mock-deco,
+.mock-deco::before,
+.mock-deco::after {
+  position: absolute;
+  pointer-events: none;
+}
+.mock-deco {
+  inset: 0;
+}
+.mock-deco::before,
+.mock-deco::after {
+  content: '';
+}
+.mock-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.6cqw;
+  height: 100%;
+  padding: 12cqw 9cqw;
+  text-align: center;
+}
+.mock-kicker {
+  font-family: var(--sans);
+  font-size: 3.9cqw;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+.mock-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 15cqw;
+  line-height: 0.95;
+}
+.mock-names i {
+  font-size: 0.55em;
+  font-style: italic;
+  color: var(--m-accent);
+}
+.mock-names.small {
+  flex-direction: row;
+  gap: 0.18em;
+  font-size: 9.5cqw;
+}
+.mock-date {
+  font-family: var(--sans);
+  font-size: 4.2cqw;
+  letter-spacing: 0.2em;
+}
+.mock-guest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+  max-width: 100%;
+  padding: 2.4cqw 6cqw;
+  border-block: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font-size: 5.6cqw;
+  overflow-wrap: anywhere;
+}
+.mock-guest small {
+  font-family: var(--sans);
+  font-size: 3.3cqw;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.mock-btn {
+  margin-top: 2cqw;
+  padding: 2.6cqw 6.5cqw;
+  border-radius: 999px;
+  background: var(--m-accent);
+  color: var(--m-on-accent);
+  font-family: var(--sans);
+  font-size: 3.6cqw;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.mock-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3.4;
+  border-radius: var(--m-radius);
+  background: var(--m-photo);
+}
+.mock-rows {
+  display: grid;
+  gap: 1.6cqw;
+  font-family: var(--sans);
+  font-size: 4cqw;
+}
+.mock-rows b {
+  margin-right: 2cqw;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.2em;
+  color: var(--m-accent);
+}
+.mock-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2cqw;
+  width: 100%;
+}
+.mock-grid i {
+  aspect-ratio: 1;
+  border-radius: var(--m-radius);
+  background: var(--m-photo);
+}
+.mock-open .mock-body {
+  justify-content: flex-start;
+  gap: 3.2cqw;
+  padding-top: 9cqw;
+}
+
+/* Elegance: navy, gold rule frame, envelope flap */
+.mock-elegance {
+  --m-bg: #071a3a;
+  --m-ink: #f7f4ed;
+  --m-accent: #c9ad70;
+  --m-on-accent: #071a3a;
+  --m-photo: linear-gradient(160deg, #234d86, #0b2348);
+}
+.mock-elegance .mock-deco::before {
+  inset: 4.5cqw;
+  border: 1px solid rgb(201 173 112 / 0.6);
+}
+.mock-elegance.mock-cover .mock-deco::after {
+  inset: 0 0 auto;
+  height: 30%;
+  background: linear-gradient(#0c2450, #102c5c);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-bottom: 1px solid #c9ad70;
+}
+.mock-elegance.mock-cover .mock-body {
+  justify-content: flex-end;
+  padding-bottom: 14cqw;
+}
+
+/* Polaroid: cream paper, taped photo, handwritten names */
+.mock-polaroid {
+  --m-bg: #f3ece0;
+  --m-ink: #2d2a26;
+  --m-accent: #c4553b;
+  --m-photo: linear-gradient(140deg, #d9cbb3, #a8957a);
+}
+.mock-polaroid .mock-names {
+  font-family: var(--hand);
+}
+.mock-polaroid.mock-cover .mock-deco::before {
+  top: 10cqw;
+  left: 50%;
+  width: 54cqw;
+  aspect-ratio: 0.86;
+  padding: 3.5cqw 3.5cqw 12cqw;
+  background: linear-gradient(140deg, #d9cbb3, #a8957a) content-box, #fff;
+  box-shadow: 0 2cqw 5cqw rgb(45 42 38 / 0.25);
+  transform: translateX(-50%) rotate(-5deg);
+}
+.mock-polaroid.mock-cover .mock-deco::after {
+  top: 7.5cqw;
+  left: 50%;
+  width: 20cqw;
+  height: 6cqw;
+  background: rgb(196 85 59 / 0.35);
+  transform: translateX(-50%) rotate(3deg);
+}
+.mock-polaroid.mock-cover .mock-body {
+  justify-content: flex-end;
+  padding-bottom: 10cqw;
+}
+.mock-polaroid .mock-photo,
+.mock-polaroid .mock-grid i {
+  border: 2cqw solid #fff;
+  border-bottom-width: 5cqw;
+  border-radius: 0;
+}
+
+/* Botanical: sage arch frame */
+.mock-botanical {
+  --m-bg: #f6f3ec;
+  --m-ink: #4c5b45;
+  --m-accent: #c97d5d;
+  --m-photo: linear-gradient(165deg, #a9b79b, #4c5b45);
+}
+.mock-botanical .mock-deco::before {
+  inset: 7cqw 7cqw 9cqw;
+  border: 1px solid #8a9a7b;
+  border-radius: 999px 999px 3cqw 3cqw;
+}
+.mock-botanical .mock-deco::after {
+  top: 3cqw;
+  left: 50%;
+  width: 16cqw;
+  height: 16cqw;
+  border-radius: 0 100% 0 100%;
+  border: 1px solid #8a9a7b;
+  transform: translateX(-50%) rotate(-45deg);
+  background: #f6f3ec;
+}
+.mock-botanical .mock-photo {
+  border-radius: 999px 999px var(--m-radius) var(--m-radius);
+}
+
+/* Journal: spiral notebook page */
+.mock-journal {
+  --m-bg: #edeae4;
+  --m-ink: #222;
+  --m-accent: #b8352a;
+  --m-photo: linear-gradient(135deg, #c8c8c8, #4a4a4a);
+  --m-radius: 0;
+}
+.mock-journal .mock-deco::after {
+  inset: 5cqw 5cqw 5cqw 10cqw;
+  background:
+    repeating-linear-gradient(transparent 0 6.4cqw, rgb(184 53 42 / 0.14) 6.4cqw 6.6cqw),
+    #fff;
+  box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 0.08);
+}
+.mock-journal .mock-deco::before {
+  z-index: 1;
+  top: 4cqw;
+  bottom: 4cqw;
+  left: 6.5cqw;
+  width: 4cqw;
+  background: radial-gradient(circle, #222 32%, transparent 38%) 0 0 / 4cqw 7cqw repeat-y;
+}
+.mock-journal .mock-body {
+  padding-left: 14cqw;
+}
+.mock-journal .mock-names {
+  font-family: var(--hand);
+}
+
+/* Noir: black, full-bleed "photograph", outlined button */
+.mock-noir {
+  --m-bg: #0c0c0d;
+  --m-ink: #f1eee8;
+  --m-accent: #f1eee8;
+  --m-on-accent: #0c0c0d;
+  --m-photo: linear-gradient(180deg, #3a3a3d, #151516);
+  --m-radius: 0;
+}
+.mock-noir.mock-cover .mock-deco {
+  background:
+    linear-gradient(180deg, transparent 35%, #0c0c0d 85%),
+    radial-gradient(70% 45% at 50% 28%, #57575b, #1b1b1d 75%);
+}
+.mock-noir.mock-cover .mock-body {
+  justify-content: flex-end;
+}
+.mock-noir .mock-names {
+  font-size: 17cqw;
+  letter-spacing: -0.02em;
+}
+.mock-noir .mock-names i {
+  color: #a6a29a;
+}
+.mock-noir .mock-btn {
+  background: transparent;
+  color: #f1eee8;
+  border: 1px solid #a6a29a;
+}
+
+/* Tiket: boarding pass with a tear line */
+.mock-tiket {
+  --m-bg: #e6eff6;
+  --m-ink: #14213d;
+  --m-accent: #e8552a;
+  --m-photo: linear-gradient(135deg, #a9cbe5, #3f6a99);
+}
+.mock-tiket .mock-deco::before {
+  inset: 7cqw 6cqw;
+  border-radius: 4cqw;
+  background: #fff;
+  box-shadow: 0 2cqw 6cqw rgb(20 33 61 / 0.12);
+}
+.mock-tiket.mock-cover .mock-deco::after {
+  top: 72%;
+  left: 6cqw;
+  right: 6cqw;
+  border-top: 2px dashed rgb(20 33 61 / 0.25);
+}
+.mock-tiket .mock-names {
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 11cqw;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mock-tiket.mock-cover .mock-btn {
+  margin-top: 8cqw;
+}
+
+/* Majalah: magazine masthead and bold cover lines */
+.mock-majalah {
+  --m-bg: #fbfaf7;
+  --m-ink: #131313;
+  --m-accent: #c4121f;
+  --m-photo: linear-gradient(135deg, #d6d3cc, #5e5b56);
+  --m-radius: 0;
+}
+.mock-majalah .mock-deco::before {
+  inset: 0 0 auto;
+  height: 20cqw;
+  background: #c4121f;
+}
+.mock-majalah .mock-deco::after {
+  content: 'VOWS';
+  top: 3cqw;
+  left: 0;
+  right: 0;
+  color: #fbfaf7;
+  font-family: var(--serif);
+  font-size: 14cqw;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.mock-majalah .mock-body {
+  padding-top: 26cqw;
+}
+.mock-majalah .mock-names {
+  font-size: 17cqw;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+}
+
+/* Where the mocks sit */
+.w-hero-section .phone .phone-mock {
+  border-radius: 1.25rem;
+}
+.w-package-overview .fan-item .mock-body {
+  gap: 2.6cqw;
+}
+
+/* ==========================================================================
+   DemoSite: the drawn bespoke invitation inside the Exclusive device frames
+   ========================================================================== */
+.demo-site {
+  --k: 1cqw;
+  width: 100%;
+  container-type: inline-size;
+  background: #f7f3ee;
+  color: #2b303a;
+  font-family: var(--serif);
+}
+.demo-site > * {
+  --k: 1cqw;
+}
+.demo-site.narrow > * {
+  --k: 3.2cqw;
+}
+.ds-kicker {
+  font-family: var(--sans);
+  font-size: calc(var(--k) * 1.05);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.ds-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--k) * 1.6);
+  min-height: 62.5cqw;
+  padding: calc(var(--k) * 6);
+  color: #f4f6f5;
+  text-align: center;
+  background:
+    radial-gradient(60% 50% at 70% 20%, rgb(229 193 205 / 0.5), transparent 70%),
+    linear-gradient(180deg, #4a5468, #2b303a);
+  overflow: hidden;
+}
+.demo-site.narrow .ds-cover {
+  min-height: 211cqw;
+}
+.ds-lang {
+  position: absolute;
+  top: calc(var(--k) * 2);
+  right: calc(var(--k) * 2.5);
+  padding: calc(var(--k) * 0.5) calc(var(--k) * 1.4);
+  border: 1px solid rgb(244 246 245 / 0.4);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: calc(var(--k) * 0.95);
+  letter-spacing: 0.14em;
+}
+.ds-sprig {
+  position: absolute;
+  left: 6%;
+  bottom: -4%;
+  width: calc(var(--k) * 11);
+  color: rgb(229 193 205 / 0.6);
+}
+.ds-names {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+  font-size: calc(var(--k) * 8);
+  line-height: 1;
+}
+.demo-site.narrow .ds-names {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.ds-names i {
+  font-size: 0.55em;
+  font-style: italic;
+  color: #e5c1cd;
+}
+.ds-date {
+  font-family: var(--sans);
+  font-size: calc(var(--k) * 1.2);
+  letter-spacing: 0.16em;
+}
+.ds-count {
+  display: flex;
+  gap: calc(var(--k) * 2.4);
+  margin-top: calc(var(--k) * 1.5);
+  font-family: var(--sans);
+  font-size: calc(var(--k) * 0.9);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ds-count span {
+  display: grid;
+  justify-items: center;
+}
+.ds-count b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: calc(var(--k) * 2.6);
+  letter-spacing: 0;
+}
+.ds-letter,
+.ds-theme,
+.ds-schedule,
+.ds-reply {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--k) * 1.4);
+  padding: calc(var(--k) * 6) calc(var(--k) * 14);
+  text-align: center;
+}
+.demo-site.narrow .ds-letter,
+.demo-site.narrow .ds-theme,
+.demo-site.narrow .ds-schedule,
+.demo-site.narrow .ds-reply {
+  padding-inline: calc(var(--k) * 3);
+}
+.ds-letter i {
+  width: 100%;
+  height: calc(var(--k) * 0.7);
+  border-radius: 99px;
+  background: rgb(43 48 58 / 0.14);
+}
+.ds-letter i.short {
+  width: 55%;
+}
+.ds-theme {
+  background: #ebe6f0;
+}
+.ds-swatches {
+  display: flex;
+  gap: calc(var(--k) * 1.2);
+}
+.ds-swatches i {
+  width: calc(var(--k) * 5);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.ds-swatches i:nth-child(1) {
+  background: #2b303a;
+}
+.ds-swatches i:nth-child(2) {
+  background: #8e9aaf;
+}
+.ds-swatches i:nth-child(3) {
+  background: #e5c1cd;
+}
+.ds-swatches i:nth-child(4) {
+  background: #7c9082;
+}
+.ds-story {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: calc(var(--k) * 1.4);
+  padding: calc(var(--k) * 4);
+}
+.ds-photo {
+  min-height: calc(var(--k) * 16);
+  border-radius: calc(var(--k) * 0.6);
+  background: linear-gradient(150deg, #c9cfda, #8e9aaf);
+}
+.ds-photo.tall {
+  grid-row: span 2;
+  background: linear-gradient(160deg, #e5c1cd, #8e9aaf);
+}
+.ds-row {
+  display: flex;
+  gap: calc(var(--k) * 2);
+  font-size: calc(var(--k) * 2);
+}
+.ds-row b {
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 0.6em;
+  letter-spacing: 0.14em;
+  padding-top: 0.5em;
+  color: #6c7689;
+}
+.ds-reply {
+  background: #2b303a;
+  color: #f4f6f5;
+}
+.ds-field {
+  width: 100%;
+  height: calc(var(--k) * 3.6);
+  border: 1px solid rgb(244 246 245 / 0.3);
+  border-radius: calc(var(--k) * 0.5);
+}
+.ds-send {
+  padding: calc(var(--k) * 1) calc(var(--k) * 3);
+  border-radius: 999px;
+  background: #e5c1cd;
+  color: #2b303a;
+  font-family: var(--sans);
+  font-size: calc(var(--k) * 1);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.w-exclusive-showcase .phone-screen .demo-site {
+  animation: w-exclusive-showcase-phone-scroll 60s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+
+/* Highlight scenes */
+.hl-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  color: #e7e9ee;
+  font-family: var(--sans);
+  background: radial-gradient(70% 70% at 50% 30%, #2c313b, #1d2027);
+}
+.hl-art .line {
+  height: 0.55rem;
+  border-radius: 99px;
+  background: rgb(231 233 238 / 0.35);
+}
+.hl-art .line.faint {
+  background: rgb(231 233 238 / 0.2);
+}
+.hl-art .line.fainter {
+  background: rgb(231 233 238 / 0.1);
+}
+.hl-art .w40 { width: 6rem; }
+.hl-art .w60 { width: 9rem; }
+.hl-art .w75 { width: 12rem; }
+.hl-art .w80 { width: 13rem; }
+.hl-art .w85 { width: 14rem; }
+.hl-art .w90 { width: 15rem; }
+.hl-art .pill {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.25rem;
+  border: 1px solid rgb(231 233 238 / 0.3);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+}
+.hl-art .pill > * {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+}
+.hl-art .pill b {
+  background: var(--blossom);
+  color: var(--slate);
+  font-weight: 400;
+}
+.hl-art .steps {
+  display: flex;
+  gap: 0.6rem;
+}
+.hl-art .steps b {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid rgb(231 233 238 / 0.35);
+  border-radius: 50%;
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+.hl-art .steps b.on {
+  background: var(--blossom);
+  color: var(--slate);
+  border-color: var(--blossom);
+}
+.hl-art .box {
+  width: 12rem;
+  height: 2.2rem;
+  border: 1px solid rgb(231 233 238 / 0.3);
+  border-radius: 0.35rem;
+}
+.hl-art .send {
+  padding: 0.5rem 1.4rem;
+  border-radius: 999px;
+  background: var(--periwinkle);
+  color: var(--slate);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.hl-art .swatches {
+  display: flex;
+  gap: 0.8rem;
+}
+.hl-art .swatches i {
+  width: clamp(2.4rem, 6vw, 4rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(231 233 238 / 0.25);
+}
+.hl-art .swatches i:nth-child(1) { background: #27315a; }
+.hl-art .swatches i:nth-child(2) { background: #3e4f8a; }
+.hl-art .swatches i:nth-child(3) { background: #8e9aaf; }
+.hl-art .swatches i:nth-child(4) { background: #c9cfe6; }
+.hl-art .swatches i:nth-child(5) { background: #f4f6f5; }

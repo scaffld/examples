@@ -12,3 +12,13 @@ The downloader script fetches temporary architectural/property photographs from 
 - `architecture-detail.jpg` — Unsplash image CDN photo ID `1600607687920-4e2a09cf159d`.
 
 Note: the current execution environment could not connect to `images.unsplash.com`, so the actual JPG files are not embedded in this archive. Run `bash scripts/download-images.sh` from the website project root after copying the script, or download the URLs from the script manually.
+
+## Showcase templates
+
+Hotlinked from the Unsplash image CDN (free licence); IDs are listed in the code:
+
+- `hotel`: `src/templates/hotel/data/photos.js` (the rest are the images above).
+- `resto`: `src/templates/resto/data/site.js`. The page labels these "Foto contoh".
+- `wedding`: no photographs; everything is drawn in CSS/SVG.
+
+Replace all of them with the client's own photos before launch.

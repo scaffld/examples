@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { prefersReducedMotion } from './hooks/usePrefersReducedMotion.js'
 import { useScrollAnimations } from './hooks/useScrollAnimations.js'
 import { SmoothScroll } from './components/SmoothScroll.jsx'
@@ -9,9 +9,6 @@ import { About, Expertise, Mission, Projects, Values } from './components/Sectio
 import { Services } from './components/Services.jsx'
 import { Contact } from './components/Contact.jsx'
 import { Footer } from './components/Footer.jsx'
-
-// Dev-only URL builder; the dynamic import is dropped from production builds.
-const DevConfigPanel = import.meta.env.DEV ? lazy(() => import('./components/DevConfigPanel.jsx')) : null
 
 const INTRO_KEY = 'intro-seen'
 
@@ -59,11 +56,6 @@ const Page = () => {
         <Contact />
       </main>
       <Footer />
-      {DevConfigPanel && (
-        <Suspense fallback={null}>
-          <DevConfigPanel />
-        </Suspense>
-      )}
     </div>
   )
 }

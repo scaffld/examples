@@ -5,15 +5,14 @@
  * deployment can be rebranded per prospect, e.g.
  *   /?business=Aruna%20Estates&service=Villa%20Sales&location=Bali
  *
+ * `?template=` picks the design (see src/templates/meta.js); without it the
+ * original property template is used.
+ *
  * Values are only ever rendered as text (never as HTML). URLs and colours are
  * validated before use; anything invalid silently falls back to a default.
  */
 
-export const DEFAULTS = Object.freeze({
-  business: 'Northstar Properties',
-  service: 'Property Development & Advisory',
-  cta: 'Discuss a Project',
-})
+import { resolveTemplateId, TEMPLATES } from '../templates/meta.js'
 
 const MAX_LENGTH = {
   business: 60,
@@ -25,6 +24,11 @@ const MAX_LENGTH = {
   email: 120,
   cta: 32,
   logo: 500,
+  hours: 80,
+  address: 160,
+  map: 160,
+  services: 400,
+  photos: 40,
 }
 
 const readParam = (params, key) => {
@@ -51,7 +55,7 @@ const readableOn = (hex) => {
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   })
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return luminance > 0.4 ? '#141412' : '#f4f1ea'
+  return luminance > 0.2 ? '#141412' : '#f4f1ea'
 }
 
 /** Accept https: URLs or same-origin absolute paths ("/logos/x.svg"). */
@@ -72,9 +76,12 @@ export const safeLogoUrl = (value, origin) => {
 
 const isEmail = (value) => /^[^\s@<>()"]+@[^\s@<>()"]+\.[a-z]{2,}$/i.test(value)
 
-/** Keep digits only for wa.me / tel: links; require a plausible length. */
+/**
+ * Keep digits only for wa.me / tel: links; require a plausible length.
+ * A leading 0 is read as an Indonesian local number (0812… → 62812…).
+ */
 const phoneDigits = (value) => {
-  const digits = value.replace(/\D/g, '')
+  const digits = value.replace(/\D/g, '').replace(/^0/, '62')
   return digits.length >= 7 && digits.length <= 15 ? digits : ''
 }
 
@@ -84,29 +91,27 @@ const eyebrowFrom = (service) => {
   return (first.length > 32 ? first.slice(0, 32).trim() : first).toUpperCase()
 }
 
-/** Pick a premium headline that suits the service when no tagline is given. */
-const taglineFrom = (service) => {
-  const s = service.toLowerCase()
-  if (/villa|resort|hospitality|holiday/.test(s)) return 'Villas shaped by light, landscape and time.'
-  if (/interior|architect|design/.test(s)) return 'Spaces designed around the way you live.'
-  if (/manag|rental|leasing|letting/.test(s)) return 'Property, cared for as though it were our own.'
-  if (/invest|fund|capital|advis/.test(s)) return 'Building places of lasting value.'
-  if (/construct|build|contract/.test(s)) return 'Built with intent. Made to endure.'
-  if (/sale|agen|brok|estate/.test(s)) return 'Homes of character, found with care.'
-  return 'Building places of lasting value.'
-}
+/** "A | B | C" → up to 8 short service names. */
+const listFrom = (value) =>
+  value
+    .split('|')
+    .map((entry) => entry.trim().slice(0, 60))
+    .filter(Boolean)
+    .slice(0, 8)
+
+/** A folder name under public/images/sets/; anything else is ignored. */
+const photoSet = (value) => (/^[a-z0-9-]+$/.test(value) ? value : '')
 
 export const buildSiteConfig = (search = '', origin = '') => {
   const params = new URLSearchParams(search)
 
-  const business = readParam(params, 'business') || DEFAULTS.business
-  const service = readParam(params, 'service') || DEFAULTS.service
+  const templateId = resolveTemplateId(params.get('template'))
+  const template = TEMPLATES[templateId]
+  const business = readParam(params, 'business') || template.defaults.business
+  const service = readParam(params, 'service') || template.defaults.service
   const location = readParam(params, 'location')
-  const tagline = readParam(params, 'tagline') || taglineFrom(service)
-  const intro =
-    readParam(params, 'intro') ||
-    `${business} is a ${service.toLowerCase()} practice${location ? ` based in ${location}` : ''}. ` +
-      'We work with a small number of clients at a time, bringing the rigour of a developer and the eye of a designer to every decision, from the first site visit to the day the keys change hands.'
+  const tagline = readParam(params, 'tagline') || template.tagline(service)
+  const intro = readParam(params, 'intro') || template.intro({ business, service, location })
 
   const phoneRaw = readParam(params, 'phone')
   const digits = phoneDigits(phoneRaw)
@@ -117,6 +122,7 @@ export const buildSiteConfig = (search = '', origin = '') => {
   const year = /^\d{4}$/.test(yearRaw) ? yearRaw : String(new Date().getFullYear())
 
   return Object.freeze({
+    templateId,
     business,
     service,
     serviceLower: service.toLowerCase(),
@@ -133,8 +139,13 @@ export const buildSiteConfig = (search = '', origin = '') => {
     logo: safeLogoUrl(readParam(params, 'logo'), origin),
     accent,
     accentContrast: accent ? readableOn(accent) : '',
-    cta: readParam(params, 'cta') || DEFAULTS.cta,
+    cta: readParam(params, 'cta') || template.defaults.cta,
     year,
+    hours: readParam(params, 'hours'),
+    address: readParam(params, 'address'),
+    mapQuery: readParam(params, 'map'),
+    services: Object.freeze(listFrom(readParam(params, 'services'))),
+    photos: photoSet(readParam(params, 'photos')),
   })
 }
 
@@ -144,9 +155,17 @@ export const siteConfig = buildSiteConfig(
   typeof window === 'undefined' ? '' : window.location.origin,
 )
 
-/** Document-level side effects: title, meta description, accent colour. */
+/** Document-level side effects: language, fonts, title, meta tags, accent colour. */
 export const applyDocumentConfig = (config = siteConfig) => {
-  const where = config.hasLocation ? ` in ${config.location}` : ''
+  const template = TEMPLATES[config.templateId]
+  document.documentElement.lang = template.lang
+
+  const fonts = document.createElement('link')
+  fonts.rel = 'stylesheet'
+  fonts.href = template.fonts
+  document.head.appendChild(fonts)
+
+  const where = config.hasLocation ? ` ${template.inWord} ${config.location}` : ''
   document.title = `${config.business} | ${config.service}${where}`
 
   const description = `${config.business}: ${config.service}${where}. ${config.tagline}`
@@ -162,6 +181,7 @@ export const applyDocumentConfig = (config = siteConfig) => {
   setMeta('meta[name="description"]', 'name', 'description', description)
   setMeta('meta[property="og:title"]', 'property', 'og:title', document.title)
   setMeta('meta[property="og:description"]', 'property', 'og:description', description)
+  setMeta('meta[name="theme-color"]', 'name', 'theme-color', template.themeColor)
 
   if (config.accent) {
     document.documentElement.style.setProperty('--accent', config.accent)

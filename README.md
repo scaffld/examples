@@ -1,4 +1,47 @@
-# Prospect property site: URL-configurable template
+# Scaffld website examples: URL-configurable templates
+
+## Templates
+
+| `?template=`  | For                                                          | Language   | Shape                                              |
+| ------------- | ------------------------------------------------------------ | ---------- | -------------------------------------------------- |
+| *(none)* or `property` | Property, architecture, real estate                 | English    | Cinematic one-page                                 |
+| `restaurant`  | Restaurants, warung, cafes                                   | Indonesian | Starter: one page, WhatsApp, gallery, Google Maps  |
+| `portfolio`   | Creatives, freelancers, studios                              | English    | One page: hero, filterable works, awards, about, partners, contact |
+| `hotel`       | Hotels, villa rentals                                        | ID / EN switch | Multi-page showcase: villas, unit pages, contact (hash routes, e.g. `#/villas`) |
+| `resto`       | Restaurants (editorial showcase)                             | Indonesian | One page: filterable menu, WhatsApp reservation form, gallery, map |
+| `wedding`     | Digital wedding invitation studios                           | English    | One page: drawn invitation designs, packages, process, FAQ, WhatsApp inquiry |
+
+```text
+/?template=restaurant&business=Warung%20Contoh&service=Masakan%20Khas%20Jawa&location=Batu&phone=081200000000
+/?template=portfolio&business=Alex%20Example&service=Art%20Director&email=hello%40example.com
+```
+
+Extra parameters for `restaurant`:
+
+| Param      | Purpose                                                            | Default / behaviour                                         |
+| ---------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `hours`    | Opening hours                                                      | A sample marked "(contoh)"                                  |
+| `address`  | Street address                                                     | Falls back to `location`                                    |
+| `map`      | Google Maps search text                                            | `address`, else business + location, else a placeholder     |
+| `photos`   | Folder in `public/images/sets/` (lowercase, digits, hyphens)       | Labelled illustrations; also used for any missing file      |
+
+Photo file names: `hero.jpg` (restaurant only) and `gallery-1.jpg` to `gallery-6.jpg`. The repo and the deployed site are what you push, so only commit photos you have permission to publish.
+
+All menu items and FAQ answers are sample text. Confirm them with the owner before any real launch. The `restaurant` template shows a ribbon saying it is a sample and not the official site.
+
+The `portfolio` template is all placeholder copy (projects, awards, about text, partners) in `src/templates/portfolio/content.js`. `business` sets the name, and `email` / `phone` / `location` fill the contact details. Its project rows reuse the photos in `public/images/`.
+
+The `hotel`, `resto` and `wedding` showcases were adapted from three earlier client sites. All names, contact details, menus, villa data and photos were replaced: the business name, `location`, `phone`, `email`, `logo`, `accent`, `address`, `map` and (for `resto`) `hours` come from the URL; the villa catalogue, menu, prices and package details are sample content. `hotel` uses the photos in `public/images/` plus a few Unsplash photos, `resto` uses Unsplash photos labelled "Foto contoh", and `wedding` draws every image in code (no photos). See `docs/IMAGE-CREDITS.md`.
+
+```text
+/?template=hotel&business=Villa%20Contoh&location=Batu&phone=081200000000
+/?template=resto&business=Dapur%20Contoh&service=Masakan%20Jawa&location=Batu&hours=Setiap%20hari%2C%2009.00%E2%80%9321.00
+/?template=wedding&business=Lumi%20Invitations&location=Surabaya&phone=081200000000
+```
+
+**Add a template:** add its data to `src/templates/meta.js`, create `src/templates/<id>/index.jsx`, and register it in `src/templates/registry.js`.
+
+The rest of this file describes the property template and shared setup.
 
 A cinematic, editorial one-page website for premium property, architecture and real-estate businesses.
 One deployment serves every prospect: the business name, service and contact details all come from the URL query string, so you never edit code per pitch.
@@ -41,7 +84,7 @@ On Pages, a same-origin `logo` path must include the repo prefix, e.g. `logo=/ex
 ```
 
 Encode values: a space is `%20`, `&` is `%26`, `#` is `%23`, `+` is `%2B`, `@` is `%40`.
-In `npm run dev`, a **URL config (dev)** button in the bottom-left corner builds and copies these URLs for you. It is excluded from production builds.
+In `npm run dev`, a **Templates (dev)** button in the bottom-left corner builds and copies these URLs for you. It is excluded from production builds.
 
 ## Parameters
 
@@ -52,7 +95,7 @@ In `npm run dev`, a **URL config (dev)** button in the bottom-left corner builds
 | `tagline`  | Hero headline                        | Chosen from the service type (villa, design, management, investment, construction, sales) |
 | `location` | Operating location                   | Omitted: location lines are hidden instead of showing a placeholder                     |
 | `intro`    | About-section first paragraph        | Generated from business, service and location                                         |
-| `phone`    | Phone / WhatsApp                     | Hidden if absent. Needs 7–15 digits; builds `tel:` and `wa.me` links                    |
+| `phone`    | Phone / WhatsApp                     | Hidden if absent. Needs 7–15 digits; builds `tel:` and `wa.me` links; a leading 0 becomes 62 |
 | `email`    | Contact email                        | Hidden if absent or invalid. Enables the `mailto:` form mode                             |
 | `logo`     | Logo image                           | `https:` URL or same-origin path (`/logos/x.svg`); otherwise the text wordmark          |
 | `accent`   | Accent hex (`%23b08d57` or `b08d57`) | Muted bronze `#8a6f4e`; invalid values ignored                                          |
