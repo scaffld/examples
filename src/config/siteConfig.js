@@ -28,7 +28,7 @@ const MAX_LENGTH = {
   address: 160,
   map: 160,
   services: 400,
-  photos: 40,
+  bundle: 40,
 }
 
 const readParam = (params, key) => {
@@ -99,8 +99,8 @@ const listFrom = (value) =>
     .filter(Boolean)
     .slice(0, 8)
 
-/** A folder name under public/images/sets/; anything else is ignored. */
-const photoSet = (value) => (/^[a-z0-9-]+$/.test(value) ? value : '')
+/** A bundle id (src/bundles); anything else is ignored. */
+const slug = (value) => (/^[a-z0-9-]+$/.test(value) ? value : '')
 
 export const buildSiteConfig = (search = '', origin = '') => {
   const params = new URLSearchParams(search)
@@ -145,7 +145,8 @@ export const buildSiteConfig = (search = '', origin = '') => {
     address: readParam(params, 'address'),
     mapQuery: readParam(params, 'map'),
     services: Object.freeze(listFrom(readParam(params, 'services'))),
-    photos: photoSet(readParam(params, 'photos')),
+    // Themed placeholder photo bundle (src/bundles); unknown ids fall back to the defaults.
+    bundle: slug(readParam(params, 'bundle')),
   })
 }
 

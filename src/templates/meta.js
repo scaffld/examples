@@ -7,11 +7,11 @@
  *   2. Create templates/<id>/index.jsx with a default-exported component.
  *   3. Register its loader in templates/registry.js.
  */
-import { restaurantMeta } from './restaurant/meta.js'
 import { portfolioMeta } from './portfolio/meta.js'
 import { hotelMeta } from './hotel/meta.js'
 import { restoMeta } from './resto/meta.js'
 import { weddingMeta } from './wedding/meta.js'
+import { publicServiceMeta } from './publicservice/meta.js'
 
 /** Pick a premium headline that suits the property service when no tagline is given. */
 const propertyTagline = (service) => {
@@ -54,11 +54,11 @@ export const DEFAULT_TEMPLATE = 'property'
 
 export const TEMPLATES = Object.freeze({
   property: propertyMeta,
-  restaurant: restaurantMeta,
   portfolio: portfolioMeta,
   hotel: hotelMeta,
   resto: restoMeta,
   wedding: weddingMeta,
+  service: publicServiceMeta,
 })
 
 export const resolveTemplateId = (value) =>

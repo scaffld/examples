@@ -1,0 +1,12 @@
+import { useGSAP } from '@gsap/react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
+
+gsap.defaults({ ease: 'power3.out', duration: 0.9 })
+
+/** Media query used to gate every non-essential animation. */
+export const MOTION_OK = '(prefers-reduced-motion: no-preference)'
+
+export { gsap, ScrollTrigger, useGSAP }

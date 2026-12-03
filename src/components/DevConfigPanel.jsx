@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { siteConfig } from '../config/siteConfig.js'
 import { DEFAULT_TEMPLATE, TEMPLATES } from '../templates/meta.js'
+import { bundlesFor } from '../bundles/index.js'
 import './devPanel.css'
 
 /**
@@ -13,13 +14,13 @@ const HINTS = {
   services: 'Layanan A | Layanan B',
   hours: 'Setiap hari, 09.00–21.00',
   map: 'Nama usaha + alamat di Google Maps',
-  photos: 'folder in public/images/sets/',
   phone: '0812… or +62812…',
 }
 
 /** Every query key the config understands, across all templates. */
 const KNOWN_KEYS = new Set([
   ...COMMON_FIELDS,
+  'bundle',
   ...Object.values(TEMPLATES).flatMap((t) => t.fields),
 ])
 
@@ -28,6 +29,7 @@ const JSON_PLACEHOLDER = `{
   "business": "Warung Senja",
   "service": "Balinese Kitchen",
   "location": "Ubud",
+  "bundle": "seafood",
   "phone": "081234567890",
   "services": ["Dine in", "Catering"]
 }`
@@ -70,7 +72,12 @@ const DevConfigPanel = () => {
   const applyJson = () => {
     try {
       const parsed = parseConfigJson(json)
-      if (parsed.template) setTemplate(parsed.template)
+      const nextTemplate = parsed.template ?? template
+      const { bundle } = parsed.values
+      if (bundle && !bundlesFor(nextTemplate).some((b) => b.id === bundle)) {
+        throw new Error(`Template "${nextTemplate}" has no bundle "${bundle}"`)
+      }
+      setTemplate(nextTemplate)
       setValues(parsed.values)
       const count = Object.keys(parsed.values).length
       const note = parsed.ignored.length ? `; ignored: ${parsed.ignored.join(', ')}` : ''
@@ -82,7 +89,7 @@ const DevConfigPanel = () => {
 
   const copyAsJson = () => {
     const data = { template }
-    ;[...COMMON_FIELDS, ...TEMPLATES[template].fields].forEach((key) => {
+    ;['bundle', ...COMMON_FIELDS, ...TEMPLATES[template].fields].forEach((key) => {
       const value = values[key]?.trim()
       if (value) data[key] = value
     })
@@ -92,13 +99,22 @@ const DevConfigPanel = () => {
   }
 
   const meta = TEMPLATES[template]
+  const bundles = bundlesFor(template)
+
+  /** Switching template drops a bundle the new template doesn't have. */
+  const changeTemplate = (next) => {
+    setTemplate(next)
+    if (values.bundle && !bundlesFor(next).some((b) => b.id === values.bundle)) {
+      setValues((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key !== 'bundle')))
+    }
+  }
   const fields = [...COMMON_FIELDS, ...meta.fields]
   const base = `${window.location.origin}${window.location.pathname}`
 
   const url = useMemo(() => {
     const params = new URLSearchParams()
     if (template !== DEFAULT_TEMPLATE) params.set('template', template)
-    ;[...COMMON_FIELDS, ...TEMPLATES[template].fields].forEach((key) => {
+    ;['bundle', ...COMMON_FIELDS, ...TEMPLATES[template].fields].forEach((key) => {
       const value = values[key]?.trim()
       if (value) params.set(key, value)
     })
@@ -139,13 +155,28 @@ const DevConfigPanel = () => {
           )}
           <label className="dev-panel__row">
             <span>template</span>
-            <select value={template} onChange={(e) => setTemplate(e.target.value)}>
+            <select value={template} onChange={(e) => changeTemplate(e.target.value)}>
               {Object.values(TEMPLATES).map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.label}
                 </option>
               ))}
             </select>
+          </label>
+          <label className="dev-panel__row">
+            <span>bundle</span>
+            {bundles.length ? (
+              <select value={values.bundle ?? ''} onChange={(e) => setValues({ ...values, bundle: e.target.value })}>
+                <option value="">Default photos</option>
+                {bundles.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.label}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <em>No photo slots in this template</em>
+            )}
           </label>
           {fields.map((key) => (
             <label key={key} className="dev-panel__row">

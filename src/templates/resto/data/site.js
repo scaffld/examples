@@ -2,6 +2,7 @@
 // anything not given stays `null`, and the page shows a visible "belum diisi" placeholder for it.
 import { siteConfig as c } from "../../../config/siteConfig.js";
 import { restoMeta } from "../meta.js";
+import { bundlePhotos } from "../../../bundles/index.js";
 
 const mapQuery = c.mapQuery || c.address || (c.hasLocation ? `${c.business}, ${c.location}` : "");
 
@@ -32,7 +33,7 @@ export const PLACEHOLDER_PHOTOS = true;
 
 const unsplash = (id) => `https://images.unsplash.com/photo-${id}`;
 
-export const photos = {
+const defaultPhotos = {
   hero: {
     src: unsplash("1539755530862-00f623c00f52"),
     alt: "Aneka hidangan Indonesia tersaji di atas meja",
@@ -110,6 +111,18 @@ export const photos = {
     alt: "Cangkir putih berisi kopi",
   },
 };
+
+// ?bundle= swaps the atmosphere shots (hero, kitchen, room); dish photos stay matched to the menu.
+const bundle = bundlePhotos("resto", c.bundle) ?? {};
+
+export const photos = Object.fromEntries(
+  Object.entries(defaultPhotos).map(([key, photo]) => [
+    key,
+    bundle[key]
+      ? { src: `https://images.unsplash.com/photo-${bundle[key].id}`, alt: bundle[key].alt || photo.alt }
+      : photo,
+  ]),
+);
 
 // Unsplash serves any width on request: build src + srcset from one id
 export const img = (photo, width, ratio) => {

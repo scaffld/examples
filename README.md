@@ -5,33 +5,26 @@
 | `?template=`  | For                                                          | Language   | Shape                                              |
 | ------------- | ------------------------------------------------------------ | ---------- | -------------------------------------------------- |
 | *(none)* or `property` | Property, architecture, real estate                 | English    | Cinematic one-page                                 |
-| `restaurant`  | Restaurants, warung, cafes                                   | Indonesian | Starter: one page, WhatsApp, gallery, Google Maps  |
 | `portfolio`   | Creatives, freelancers, studios                              | English    | One page: hero, filterable works, awards, about, partners, contact |
 | `hotel`       | Hotels, villa rentals                                        | ID / EN switch | Multi-page showcase: villas, unit pages, contact (hash routes, e.g. `#/villas`) |
 | `resto`       | Restaurants (editorial showcase)                             | Indonesian | One page: filterable menu, WhatsApp reservation form, gallery, map |
 | `wedding`     | Digital wedding invitation studios                           | English    | One page: drawn invitation designs, packages, process, FAQ, WhatsApp inquiry |
+| `service`     | Infrastructure, engineering, public-service organizations    | English    | Corporate one page: mega menu, services, impact figures, industries, world map, contact form |
 
 ```text
-/?template=restaurant&business=Warung%20Contoh&service=Masakan%20Khas%20Jawa&location=Batu&phone=081200000000
+/?template=service&business=Nusa%20Infra%20Engineering&service=Water%20%26%20Energy%20Infrastructure&location=Surabaya
 /?template=portfolio&business=Alex%20Example&service=Art%20Director&email=hello%40example.com
 ```
 
-Extra parameters for `restaurant`:
+Extra parameters: `hours` (opening hours, `resto`), `address` (street address, `hotel` and `resto`) and `map` (Google Maps search text, `hotel` and `resto`; defaults to the address, else business + location).
 
-| Param      | Purpose                                                            | Default / behaviour                                         |
-| ---------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `hours`    | Opening hours                                                      | A sample marked "(contoh)"                                  |
-| `address`  | Street address                                                     | Falls back to `location`                                    |
-| `map`      | Google Maps search text                                            | `address`, else business + location, else a placeholder     |
-| `photos`   | Folder in `public/images/sets/` (lowercase, digits, hyphens)       | Labelled illustrations; also used for any missing file      |
-
-Photo file names: `hero.jpg` (restaurant only) and `gallery-1.jpg` to `gallery-6.jpg`. The repo and the deployed site are what you push, so only commit photos you have permission to publish.
-
-All menu items and FAQ answers are sample text. Confirm them with the owner before any real launch. The `restaurant` template shows a ribbon saying it is a sample and not the official site.
+**Photo bundles:** `bundle` swaps a template's placeholder photos for a themed set, e.g. `?template=portfolio&bundle=wedding`. The bundles per template are listed in `docs/IMAGE-CREDITS.md`; regenerate them with `npm run bundles`. `wedding` has no photos, so it has no bundles.
 
 The `portfolio` template is all placeholder copy (projects, awards, about text, partners) in `src/templates/portfolio/content.js`. `business` sets the name, and `email` / `phone` / `location` fill the contact details. Its project rows reuse the photos in `public/images/`.
 
 The `hotel`, `resto` and `wedding` showcases were adapted from three earlier client sites. All names, contact details, menus, villa data and photos were replaced: the business name, `location`, `phone`, `email`, `logo`, `accent`, `address`, `map` and (for `resto`) `hours` come from the URL; the villa catalogue, menu, prices and package details are sample content. `hotel` uses the photos in `public/images/` plus a few Unsplash photos, `resto` uses Unsplash photos labelled "Foto contoh", and `wedding` draws every image in code (no photos). See `docs/IMAGE-CREDITS.md`.
+
+The `service` template was ported from a standalone corporate site. `business`, `service`, `tagline`, `intro`, `location`, `email`, `phone`, `cta`, `logo`, `accent` and `year` come from the URL; the practices, statistics, standards marks, testimonials and insights in `src/templates/publicservice/config/content.js` are sample content. Its contact and newsletter forms run in demo mode unless `VITE_CONTACT_ENDPOINT` / `VITE_NEWSLETTER_ENDPOINT` are set at build time.
 
 ```text
 /?template=hotel&business=Villa%20Contoh&location=Batu&phone=081200000000
@@ -101,6 +94,7 @@ In `npm run dev`, a **Templates (dev)** button in the bottom-left corner builds 
 | `accent`   | Accent hex (`%23b08d57` or `b08d57`) | Muted bronze `#8a6f4e`; invalid values ignored                                          |
 | `cta`      | Header call-to-action label          | `Discuss a Project`                                                                     |
 | `year`     | Copyright year                       | Current year; must be 4 digits                                                          |
+| `bundle`   | Themed placeholder photo set         | The template's own photos; unknown ids ignored                                          |
 
 All values are trimmed, length-capped and rendered as text only (no `innerHTML`).
 

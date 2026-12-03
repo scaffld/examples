@@ -1,0 +1,139 @@
+/* Scan only this template for classes; the rest of the repo would bloat the CSS. */
+@import 'tailwindcss' source('./');
+
+@theme {
+  /* ?accent= overrides the brand green (applyDocumentConfig sets --accent). */
+  --color-moss: var(--accent, #4f7a40);
+  --color-moss-600: #436a36;
+  --color-moss-300: #9fc27a;
+  --color-lime: #c4dd9a;
+  --color-forest: #163a2e;
+  --color-forest-900: #0f2a21;
+  --color-charcoal: #1e2420;
+  --color-ink: #2b322d;
+  --color-paper: #f4f5ef;
+  --color-mist: #e7eae3;
+  --color-stone: #6b736c;
+
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 90rem;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-white font-sans text-charcoal;
+    overflow-x: clip;
+  }
+
+  /* Every in-page anchor target clears the fixed header. */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-moss);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-forest);
+  }
+}
+
+/* Page container: 1440px design width with fluid side gutters. */
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 96rem;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 3rem;
+  }
+  @media (width >= 96rem) {
+    padding-inline: 4rem;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply inline-flex items-center gap-3 font-sans text-[0.72rem] font-semibold tracking-[0.18em] uppercase;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply block h-px w-8 bg-current opacity-60;
+  }
+
+  .display-xl {
+    @apply font-display font-semibold;
+    font-size: clamp(2.75rem, 1.6rem + 5.2vw, 7rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .display-lg {
+    @apply font-display font-semibold;
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .display-md {
+    @apply font-display font-semibold;
+    font-size: clamp(1.85rem, 1.3rem + 2vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+  .lead {
+    font-size: clamp(1.05rem, 0.98rem + 0.3vw, 1.25rem);
+    line-height: 1.6;
+  }
+
+  /* Masks used by word/line reveal animations. */
+  .reveal-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+}
+
+/* Expanding ring used for map markers (SVG-friendly transform origin). */
+@keyframes map-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+.map-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-pulse {
+    animation: map-pulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+}

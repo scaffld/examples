@@ -3,8 +3,12 @@
  * replaced. Name, email and phone come from the URL (?business=, ?email=, ?phone=).
  */
 import { siteConfig as c } from '../../config/siteConfig.js'
+import { bundlePhotos, unsplashUrl } from '../../bundles/index.js'
 
 const img = (file) => `${import.meta.env.BASE_URL}images/${file}`
+
+/** ?bundle= swaps every project image for the bundle's photo (cropped to the tile's ratio). */
+const bundle = bundlePhotos('portfolio', c.bundle)
 
 export const PROFILE = {
   firstName: c.business.split(' ')[0],
@@ -104,7 +108,7 @@ const placeholderProject = (n, image, ratio, color, categories) => ({
   categories,
   slogan: ['short', 'slogan', 'here'],
   description: 'Short project description placeholder.',
-  image: img(image),
+  image: bundle?.[`project-${n}`] ? unsplashUrl(bundle[`project-${n}`].id, { w: 1600, h: Math.round(1600 / ratio) }) : img(image),
   ratio,
   color,
 })

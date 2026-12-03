@@ -5,6 +5,9 @@
  * roles below are assigned by what each photo actually shows.
  * `position` is the CSS object-position used for the crop.
  */
+import { siteConfig } from '../config/siteConfig.js'
+import { bundlePhotos, unsplashUrl } from '../bundles/index.js'
+
 const img = (file, alt, width, height, position = '50% 50%') => ({
   src: `${import.meta.env.BASE_URL}images/${file}`, // BASE_URL keeps paths valid under /<repo>/ on GitHub Pages
   alt,
@@ -13,7 +16,7 @@ const img = (file, alt, width, height, position = '50% 50%') => ({
   position,
 })
 
-export const images = {
+const defaults = {
   hero: img(
     'hero-villa.jpg',
     'Contemporary stone and glass villa at dusk, lit from within, with a pool in the foreground',
@@ -71,3 +74,17 @@ export const images = {
     '50% 50%',
   ),
 }
+
+/** With ?bundle=, each role takes the bundle's photo, cropped to the role's own size. */
+const bundle = bundlePhotos('property', siteConfig.bundle)
+
+export const images = bundle
+  ? Object.fromEntries(
+      Object.entries(defaults).map(([role, image]) => {
+        const photo = bundle[role]
+        if (!photo) return [role, image]
+        const src = unsplashUrl(photo.id, { w: image.width, h: image.height })
+        return [role, { ...image, src, alt: photo.alt || image.alt, position: '50% 50%' }]
+      }),
+    )
+  : defaults

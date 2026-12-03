@@ -22,3 +22,24 @@ Hotlinked from the Unsplash image CDN (free licence); IDs are listed in the code
 - `wedding`: no photographs; everything is drawn in CSS/SVG.
 
 Replace all of them with the client's own photos before launch.
+
+## Photo bundles (`?bundle=`)
+
+Themed placeholder sets per template, picked with `?bundle=<id>` or the **bundle** dropdown in the dev panel:
+
+| Template | Bundles |
+| --- | --- |
+| property | `tropical`, `city`, `japandi`, `cabin` |
+| portfolio | `architecture`, `portrait`, `wedding`, `product`, `landscape`, `food` |
+| hotel | `beach`, `mountain`, `ricefield` |
+| resto | `streetfood`, `seafood`, `modern` (atmosphere shots only; dish photos stay matched to the menu) |
+| service | `water`, `transport`, `health` (replaces the 17 default photos key by key) |
+| wedding | none: the template has no photo slots |
+
+All are free-licence Unsplash photos (Unsplash+ results are filtered out), hotlinked from `images.unsplash.com`. The photographer and source page of every photo are kept in `src/bundles/<template>.js` (`credit`, `page`).
+
+To change them, edit the search queries in `scripts/bundles.spec.mjs` and run `npm run bundles` (or `npm run bundles -- hotel` for one template). The generator uses Unsplash's public web search, which needs no API key but is unofficial. Unsplash's own alt text is used and is sometimes wrong (one product photo is labelled "a roll of toilet paper" but shows a kraft coffee bag), so check new picks by eye.
+
+## Service template (`?template=service`)
+
+The default photos in `src/templates/publicservice/assets/images/` come from the standalone publicservice project: Unsplash photos (Unsplash License), re-encoded locally as WebP.

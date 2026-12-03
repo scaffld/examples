@@ -3,10 +3,13 @@
  * Unsplash photos (free licence). None of them show a real client's property.
  * Replace them with the client's own photos before launch.
  */
+import { siteConfig } from '../../../config/siteConfig.js'
+import { bundlePhotos, unsplashUrl } from '../../../bundles/index.js'
+
 const local = (file) => `${import.meta.env.BASE_URL}images/${file}`
 const unsplash = (id, w = 1600) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=72&w=${w}`
 
-export const photos = {
+const defaults = {
   hero: local('hero-villa.jpg'),
   exterior: local('architecture-exterior.jpg'),
   modern: local('project-modern-home.jpg'),
@@ -24,3 +27,10 @@ export const photos = {
   kitchenCozy: unsplash('1774927627349-1db481522e9b'),
   kitchenWindow: unsplash('1713514374038-656f7bbde9db'),
 }
+
+/** ?bundle= replaces each photo the bundle has; any it lacks keep the default. */
+const bundle = bundlePhotos('hotel', siteConfig.bundle) ?? {}
+
+export const photos = Object.fromEntries(
+  Object.entries(defaults).map(([key, src]) => [key, bundle[key] ? unsplashUrl(bundle[key].id, { q: 72 }) : src]),
+)
