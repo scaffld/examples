@@ -7,7 +7,7 @@ import './devPanel.css'
  * Developer-only template switcher and URL builder. Loaded via a dynamic import
  * guarded by import.meta.env.DEV, so it is never included in production builds.
  */
-const COMMON_FIELDS = ['business', 'service', 'tagline', 'location', 'intro', 'phone', 'email', 'logo', 'accent', 'cta', 'year']
+const COMMON_FIELDS = ['business', 'service', 'tagline', 'location', 'intro', 'phone', 'email', 'logo', 'accent', 'cta', 'year', 'services']
 
 const HINTS = {
   services: 'Layanan A | Layanan B',
@@ -17,10 +17,79 @@ const HINTS = {
   phone: '0812… or +62812…',
 }
 
+/** Every query key the config understands, across all templates. */
+const KNOWN_KEYS = new Set([
+  ...COMMON_FIELDS,
+  ...Object.values(TEMPLATES).flatMap((t) => t.fields),
+])
+
+const JSON_PLACEHOLDER = `{
+  "template": "resto",
+  "business": "Warung Senja",
+  "service": "Balinese Kitchen",
+  "location": "Ubud",
+  "phone": "081234567890",
+  "services": ["Dine in", "Catering"]
+}`
+
+/**
+ * Parse pasted JSON into { template, values }. Arrays become "A | B" lists;
+ * numbers and booleans become strings. Unknown keys are reported, not applied.
+ */
+const parseConfigJson = (text) => {
+  const data = JSON.parse(text)
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Expected a JSON object, e.g. { "business": "…" }')
+  }
+  const values = {}
+  const ignored = []
+  let template = null
+  Object.entries(data).forEach(([key, raw]) => {
+    if (key === 'template') {
+      if (!TEMPLATES[raw]) throw new Error(`Unknown template "${raw}". Use: ${Object.keys(TEMPLATES).join(', ')}`)
+      template = raw
+      return
+    }
+    if (!KNOWN_KEYS.has(key)) {
+      ignored.push(key)
+      return
+    }
+    if (raw == null) return
+    values[key] = Array.isArray(raw) ? raw.map(String).join(' | ') : String(raw)
+  })
+  return { template, values, ignored }
+}
+
 const DevConfigPanel = () => {
   const [open, setOpen] = useState(false)
   const [template, setTemplate] = useState(siteConfig.templateId)
   const [values, setValues] = useState(() => Object.fromEntries(new URLSearchParams(window.location.search)))
+  const [json, setJson] = useState('')
+  const [jsonStatus, setJsonStatus] = useState(null)
+
+  const applyJson = () => {
+    try {
+      const parsed = parseConfigJson(json)
+      if (parsed.template) setTemplate(parsed.template)
+      setValues(parsed.values)
+      const count = Object.keys(parsed.values).length
+      const note = parsed.ignored.length ? `; ignored: ${parsed.ignored.join(', ')}` : ''
+      setJsonStatus({ ok: true, text: `Applied ${count} field${count === 1 ? '' : 's'}${note}` })
+    } catch (error) {
+      setJsonStatus({ ok: false, text: error.message })
+    }
+  }
+
+  const copyAsJson = () => {
+    const data = { template }
+    ;[...COMMON_FIELDS, ...TEMPLATES[template].fields].forEach((key) => {
+      const value = values[key]?.trim()
+      if (value) data[key] = value
+    })
+    const text = JSON.stringify(data, null, 2)
+    setJson(text)
+    navigator.clipboard?.writeText(text)
+  }
 
   const meta = TEMPLATES[template]
   const fields = [...COMMON_FIELDS, ...meta.fields]
@@ -42,6 +111,32 @@ const DevConfigPanel = () => {
       {open && (
         <div className="dev-panel__body" data-lenis-prevent>
           <p className="dev-panel__title">Prospect URL builder: dev only, not shipped</p>
+          <label className="dev-panel__json">
+            <span>Paste JSON config</span>
+            <textarea
+              rows={6}
+              spellCheck={false}
+              value={json}
+              placeholder={JSON_PLACEHOLDER}
+              onChange={(e) => {
+                setJson(e.target.value)
+                setJsonStatus(null)
+              }}
+            />
+          </label>
+          <div className="dev-panel__actions">
+            <button type="button" onClick={applyJson} disabled={!json.trim()}>
+              Apply JSON
+            </button>
+            <button type="button" onClick={copyAsJson}>
+              Copy as JSON
+            </button>
+          </div>
+          {jsonStatus && (
+            <p className={`dev-panel__status${jsonStatus.ok ? '' : ' is-error'}`} role="status">
+              {jsonStatus.text}
+            </p>
+          )}
           <label className="dev-panel__row">
             <span>template</span>
             <select value={template} onChange={(e) => setTemplate(e.target.value)}>

@@ -78,3 +78,29 @@
 .dev-panel ul a {
   text-decoration: underline;
 }
+.dev-panel__json {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+.dev-panel__json textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.4rem;
+  background: #fff;
+  color: #111;
+  border: 1px solid #bbb;
+  font: inherit;
+  resize: vertical;
+}
+.dev-panel__actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.dev-panel__status {
+  margin: -0.4rem 0 0.75rem;
+  color: #1b6b2f;
+}
+.dev-panel__status.is-error {
+  color: #b00020;
+}
